@@ -1,0 +1,21 @@
+{
+  "name": "tel-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot that replies \"hello\" to any message",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js",
+    "pm2:start": "pm2 start bot.js --name hello-bot",
+    "pm2:logs": "pm2 logs hello-bot",
+    "pm2:restart": "pm2 restart hello-bot",
+    "pm2:stop": "pm2 stop hello-bot"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "node-telegram-bot-api": "^0.66.0"
+  },
+  "devDependencies": {
+    "pm2": "^5.4.2"
+  }
+}
