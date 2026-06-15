@@ -1,3 +1,5 @@
 node_modules/
 .env
 npm-debug.log
+conversations.json
+conversations.json.tmp

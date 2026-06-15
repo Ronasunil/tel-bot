@@ -1,14 +1,36 @@
 # tel-bot
 
-A minimal Telegram bot (Node.js) that replies **"hello"** to any message.
+A Telegram bot (Node.js) that answers **construction-material rate questions** from an Excel
+sheet (`Rates new.xlsx`) using **OpenAI**. Ask things like *"cement rate in Edappally?"* and it
+replies using the rates in the spreadsheet.
+
 Uses long-polling, so it needs **no inbound ports / webhook / HTTPS** — only outbound internet.
+
+## How it works
+
+- On startup it reads the first sheet of `Rates new.xlsx` into memory and embeds the whole table
+  in the prompt (the dataset is small, so no database is needed).
+- Each message is sent to OpenAI (default `gpt-4o-mini`) with the rates table as context; the bot
+  answers **only** from the table and politely declines unrelated questions.
+- It keeps a short conversation memory **per chat** so follow-ups work (e.g. *"and the steel rate
+  there?"*). Memory is persisted to a local `conversations.json` so it survives restarts.
 
 ## Setup
 
 ```bash
 npm install
-cp .env.example .env      # then edit .env and paste your real BOT_TOKEN
+cp .env.example .env      # then edit .env: paste your BOT_TOKEN and OPENAI_API_KEY
 ```
+
+### Environment variables
+
+| Variable          | Required | Default             | Description                                   |
+| ----------------- | -------- | ------------------- | --------------------------------------------- |
+| `BOT_TOKEN`       | yes      | —                   | Telegram token from @BotFather                |
+| `OPENAI_API_KEY`  | yes      | —                   | OpenAI API key                                |
+| `OPENAI_MODEL`    | no       | `gpt-4o-mini`       | OpenAI chat model                             |
+| `RATES_FILE`      | no       | `Rates new.xlsx`    | Path to the rates spreadsheet                 |
+| `HISTORY_FILE`    | no       | `conversations.json`| Where per-chat conversation memory is stored  |
 
 ## Run locally
 
@@ -16,7 +38,17 @@ cp .env.example .env      # then edit .env and paste your real BOT_TOKEN
 npm start
 ```
 
-Open Telegram, message your bot → it replies `hello`.
+Open Telegram and message your bot.
+
+### Commands
+
+- `/start` (or `/help`) — show what the bot does + example questions
+- `/reset` — clear the conversation memory for that chat
+
+## Updating the rates
+
+Replace `Rates new.xlsx` with a new file (same column layout), then restart the bot
+(`npm run pm2:restart`) so it reloads the sheet.
 
 ## Run on EC2 24/7 (pm2 — local, no global install)
 
@@ -54,4 +86,4 @@ npx pm2 list
 
 - Only **one** process may poll a token at a time. A `409 Conflict` in the logs means the bot is running twice — kill the duplicate.
 - `401 Unauthorized` means the token is wrong.
-- The bot replies "hello" to *everything*. Edit `bot.js` to change behavior, then `pm2 restart hello-bot`.
+- Edit `bot.js` to change behavior, then `npm run pm2:restart`.
